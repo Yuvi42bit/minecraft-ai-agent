@@ -27,7 +27,7 @@ def _headers(key):
         headers["Authorization"] = f"Bearer {key}"
     return headers
 
-MODEL = "inclusionai/ling-3.0-flash-vl"
+MODEL = "openai/gpt-6.1-terra"
 reasoning = "low"  # "none" turns reasoning off; for this model every other level behaves the same
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 
@@ -90,18 +90,26 @@ def trim_session(session):
     return [system] + [m for m in rest if id(m) in keep_ids]
 
 
-def brain(image_bytes, session, prompt, notes="", api_key=api_key):
+def brain(image_bytes, session, prompt, notes="", width=960, height=540, api_key=api_key):
     """Returns (plan, action, session). plan/action may be None."""
     if session is None:
         session = [{"role": "system", "content": systemprompt}]
 
     img = base64.b64encode(image_bytes).decode()
 
+    # move_mouse units per screenshot pixel. 0.7 was tuned for a 960-wide frame,
+    # so scale it to the frame's real width.
+    mouse_scale = round(0.7 * 960 / width, 3)
+    screen_info = (
+        f"Screenshot: {width}x{height} pixels. Crosshair (screen center): "
+        f"({width // 2}, {height // 2}). Mouse scale: {mouse_scale}."
+    )
+
     content = []
     if notes:
         # Output of the last script (e.g. recipes()), shown before the screenshot.
         content.append({"type": "text", "text": "Result of your last action:\n" + notes})
-    content.append({"type": "text", "text": prompt})
+    content.append({"type": "text", "text": screen_info + "\n\n" + prompt})
     content.append({"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{img}"}})
     session.append({"role": "user", "content": content})
 

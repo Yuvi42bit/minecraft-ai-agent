@@ -2,7 +2,7 @@ import ctypes
 import time
 import keyboard
 from brain import brain
-from screencapture_v2 import get_frame_bytes
+from screencapture_v2 import get_frame
 from run import run
 from tools_v2 import stop
 from getxt import getxt
@@ -59,8 +59,8 @@ notes = ""  # text from the last script (e.g. recipes()), sent with the next scr
 try:
     while not stop_requested:
         try:
-            image_bytes = get_frame_bytes()
-            plan, action, session = brain(image_bytes, session, prompty, notes)
+            image_bytes, width, height = get_frame()
+            plan, action, session = brain(image_bytes, session, prompty, notes, width, height)
             if plan is not None or action is not None:
                 notes = ""  # delivered; on an API error keep it for the retry
             if stop_requested:

@@ -62,7 +62,9 @@ move_mouse(dx, dy) is the ONLY way to turn or aim.
 - About 300 = 45 degrees, 600 = 90 degrees, 1200 = turn around.
 
 Aiming: if the target is X pixels right of the crosshair and Y pixels below it,
-call move_mouse(X * k, Y * k), where k is the "Mouse scale" given in your message.
+multiply both by the "Mouse scale" k from your message and round. Example: with
+k = 0.875, a target 100 px right and 50 px below is move_mouse(88, 44). Write the
+numbers only, never the letters X, Y or k.
 Then check the next screenshot and correct with a smaller move if needed."""
 
 systemprompt = f"""You control a player in Minecraft (Java Edition) using screenshots and the actions below.
